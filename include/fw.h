@@ -105,32 +105,6 @@ typedef int            s32;
 #define likely(x)       __builtin_expect((x), 1)
 #define unlikely(x)     __builtin_expect((x), 0)
 
-/* ---- the flash controller (MSPI) -------------------------------------- */
-
-/*
- * Issue one flash command and read the response into RAM.
- * cmd     command byte
- * addr    24-bit flash address, sent big-endian when addr_en
- * addr_en send the address phase
- * dummy   dummy byte count after the address
- * buf/len destination
- *
- * These five MSPI prototypes predate the SDK's platform/chip_8258/flash.c,
- * which now defines the functions and is the reference: there,
- * flash_mspi_write_ram has no `dummy' parameter, and the three helpers are
- * static. No unit calls them through this header.
- */
-void flash_mspi_read_ram(s8 cmd, u32 addr, s8 addr_en, s8 dummy,
-                         u8 *buf, u32 len);
-
-/* The same, writing len bytes from buf after the address phase. */
-void flash_mspi_write_ram(s8 cmd, u32 addr, s8 addr_en, s8 dummy,
-                          u8 *buf, u32 len);
-
-void flash_send_cmd(s8 cmd);
-void flash_send_addr(u32 addr);
-void flash_wait_done(void);
-
 /* ---- the flash driver and the watchdog -------------------------------- */
 
 /*
@@ -150,10 +124,9 @@ void drv_wd_clear(void);
 /*
  * Write len bytes to flash (platform/chip_8258/flash.c); flash_write,
  * flash_read and flash_erase are proj/drivers/drv_flash.c's, declared in
- * sdk_drv_flash.h. flash_read_jedec_id has no definition in the tree.
+ * sdk_drv_flash.h.
  */
 void flash_write_page(u32 addr, u32 len, u8 *buf);
-u32  flash_read_jedec_id(void);
 
 /*
  * The RAM-resident suspend step of the startup code
